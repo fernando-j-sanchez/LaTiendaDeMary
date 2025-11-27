@@ -221,6 +221,7 @@ export function ShoppingInterface({ initialShoppingList, initialSuppliers, produ
     }
   }
 
+  // CÓDIGO CORREGIDO PARA EXPORTAR PDF
   const handleExportToPDF = () => {
     const printWindow = window.open("", "", "height=600,width=800")
     if (!printWindow) {
@@ -230,78 +231,44 @@ export function ShoppingInterface({ initialShoppingList, initialSuppliers, produ
 
     const pendingItemsForPrint = shoppingList.filter((item) => !item.is_completed)
 
+    // Generar las filas de la tabla como una cadena simple y unir sin comas
+    const tableRows = pendingItemsForPrint
+        .map(
+            (item) => `
+            <tr>
+              <td><span class="checkbox"></span></td>
+              <td><strong>${item.product_name}</strong></td>
+              <td>${item.quantity}</td>
+              <td class="priority-${item.priority === "alta" ? "high" : item.priority === "normal" ? "normal" : "low"}">
+                ${item.priority.toUpperCase()}
+              </td>
+              <td>${item.notes || "-"}</td>
+            </tr>
+        `,
+        )
+        .join("") // CLAVE: Une las filas sin separadores (comas)
+
     const htmlContent = `
-      <!DOCTYPE html>
-      <html>
+        <!DOCTYPE html>
+        <html>
         <head>
           <title>Lista de Compras - Mi Tiendita</title>
           <style>
-            body {
-              font-family: Arial, sans-serif;
-              padding: 20px;
-              max-width: 800px;
-              margin: 0 auto;
-            }
-            h1 {
-              color: #059669;
-              border-bottom: 3px solid #059669;
-              padding-bottom: 10px;
-            }
-            .date {
-              color: #666;
-              margin-bottom: 20px;
-            }
-            table {
-              width: 100%;
-              border-collapse: collapse;
-              margin-top: 20px;
-            }
-            th {
-              background-color: #059669;
-              color: white;
-              padding: 12px;
-              text-align: left;
-              font-weight: bold;
-            }
-            td {
-              padding: 10px 12px;
-              border-bottom: 1px solid #ddd;
-            }
-            tr:nth-child(even) {
-              background-color: #f9f9f9;
-            }
-            .priority-high {
-              color: #dc2626;
-              font-weight: bold;
-            }
-            .priority-normal {
-              color: #666;
-            }
-            .priority-low {
-              color: #999;
-            }
-            .footer {
-              margin-top: 30px;
-              padding-top: 20px;
-              border-top: 2px solid #ddd;
-              text-align: center;
-              color: #666;
-            }
-            .checkbox {
-              width: 20px;
-              height: 20px;
-              border: 2px solid #059669;
-              display: inline-block;
-              margin-right: 10px;
-              vertical-align: middle;
-            }
+            body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+            h1 { color: #059669; border-bottom: 3px solid #059669; padding-bottom: 10px; }
+            .date { color: #666; margin-bottom: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th { background-color: #059669; color: white; padding: 12px; text-align: left; font-weight: bold; }
+            td { padding: 10px 12px; border-bottom: 1px solid #ddd; }
+            tr:nth-child(even) { background-color: #f9f9f9; }
+            .priority-high { color: #dc2626; font-weight: bold; }
+            .priority-normal { color: #666; }
+            .priority-low { color: #999; }
+            .footer { margin-top: 30px; padding-top: 20px; border-top: 2px solid #ddd; text-align: center; color: #666; }
+            .checkbox { width: 20px; height: 20px; border: 2px solid #059669; display: inline-block; margin-right: 10px; vertical-align: middle; }
             @media print {
-              body {
-                padding: 0;
-              }
-              .no-print {
-                display: none;
-              }
+              body { padding: 0; }
+              .no-print { display: none; }
             }
           </style>
         </head>
@@ -309,10 +276,10 @@ export function ShoppingInterface({ initialShoppingList, initialSuppliers, produ
           <h1>📋 Lista de Compras - Mi Tiendita</h1>
           <div class="date">
             <strong>Fecha:</strong> ${new Date().toLocaleDateString("es-MX", {
-              weekday: "long",
-              year: "numeric",
-              month: "long",
-              day: "numeric",
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric",
             })}
           </div>
           <div>
@@ -330,21 +297,7 @@ export function ShoppingInterface({ initialShoppingList, initialSuppliers, produ
               </tr>
             </thead>
             <tbody>
-              ${pendingItemsForPrint
-                .map(
-                  (item) => `
-                <tr>
-                  <td><span class="checkbox"></span></td>
-                  <td><strong>${item.product_name}</strong></td>
-                  <td>${item.quantity}</td>
-                  <td class="priority-${item.priority === "alta" ? "high" : item.priority === "normal" ? "normal" : "low"}">
-                    ${item.priority.toUpperCase()}
-                  </td>
-                  <td>${item.notes || "-"}</td>
-                </tr>
-              `,
-                )
-                .join("")}
+              ${tableRows}
             </tbody>
           </table>
           
@@ -362,12 +315,12 @@ export function ShoppingInterface({ initialShoppingList, initialSuppliers, produ
             </button>
           </div>
         </body>
-      </html>
+        </html>
     `
 
     printWindow.document.write(htmlContent)
     printWindow.document.close()
-  }
+  } // FIN DE LA FUNCIÓN CORREGIDA
 
   const pendingItems = shoppingList.filter((item) => !item.is_completed)
   const completedItems = shoppingList.filter((item) => item.is_completed)

@@ -46,14 +46,7 @@ export default function HomePage() {
       icon: ClipboardList,
       href: "/compras",
       color: "bg-[oklch(0.68_0.18_340)] text-white hover:bg-[oklch(0.63_0.18_340)]",
-    },
-    {
-      title: "Configuración",
-      description: "Ajustes",
-      icon: Settings,
-      href: "/configuracion",
-      color: "bg-[oklch(0.50_0.05_240)] text-white hover:bg-[oklch(0.45_0.05_240)]",
-    },
+    }
   ]
 
   return (
